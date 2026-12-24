@@ -101,6 +101,24 @@ header.sealed h1::after{width:72px}
 }
 .searchbar .clear.on{transform:translateY(-50%) scale(1)}
 .searchbar .clear:hover{color:var(--stamp)}
+.hist{
+  position:absolute; top:calc(100% + 2px); left:0; right:0; z-index:20;
+  display:none; flex-wrap:wrap; gap:6px; align-items:center;
+  background:var(--card); border:1px solid var(--line-2); padding:7px 10px 9px;
+}
+.hist.on{display:flex}
+.h-label{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.1em}
+.h-item{
+  font-family:var(--mono); font-size:11px; color:var(--ink-2); cursor:pointer;
+  border:1px solid var(--line-2); background:var(--paper); padding:3px 9px;
+  transition:color .18s var(--ease), border-color .18s var(--ease);
+}
+.h-item:hover{color:var(--stamp); border-color:var(--stamp)}
+.h-clear{
+  margin-left:auto; border:none; background:none; cursor:pointer;
+  font-family:var(--mono); font-size:10px; color:var(--ink-3); letter-spacing:.08em;
+}
+.h-clear:hover{color:var(--stamp)}
 
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -252,6 +270,25 @@ header.sealed h1::after{width:72px}
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
 .lb-stage img{max-width:100%;max-height:74vh;object-fit:contain;display:block}
+.lb-stage img.switching{animation:switchA .26s steps(2,end) 1}
+@keyframes switchA{0%{opacity:0;filter:brightness(2.4)}40%{opacity:.55;filter:brightness(1.6)}100%{opacity:1;filter:none}}
+.lb-stage::before{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none; opacity:0;
+  background:radial-gradient(ellipse at center, rgba(164,58,42,0) 42%, rgba(164,58,42,.22) 100%);
+}
+.lb-stage.develop::before{animation:devRed .9s var(--ease) 1}
+@keyframes devRed{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.lb-code{
+  position:absolute; left:18px; bottom:14px; z-index:3; pointer-events:none;
+  display:flex; flex-direction:column; gap:3px; align-items:center;
+}
+.lb-code .bars{
+  width:64px; height:16px; opacity:.82;
+  background:repeating-linear-gradient(90deg,
+    var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 9px,
+    var(--ink) 9px 11px, transparent 11px 13px, var(--ink) 13px 14px, transparent 14px 17px);
+}
+.lb-code .code-txt{font-family:var(--mono);font-size:9px;color:var(--ink-3);letter-spacing:.1em}
 .lb-stage::after{
   content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
   background:radial-gradient(ellipse at center, rgba(28,27,24,0) 62%, rgba(28,27,24,.14) 100%);
@@ -312,6 +349,26 @@ footer a:hover{text-decoration:underline}
   margin-bottom:8px;
 }
 .visit b{color:var(--stamp);font-weight:600}
+.signoff{
+  margin-top:8px; font-family:var(--mono); font-size:10px; color:var(--ink-3);
+  letter-spacing:.2em;
+}
+.endcap{
+  display:none; align-items:center; gap:14px; margin:36px 0 8px;
+  font-family:var(--serif); font-size:12px; color:var(--ink-3); letter-spacing:.28em;
+}
+.endcap.show{display:flex}
+.endcap b{font-family:var(--mono); color:var(--stamp); font-weight:600; letter-spacing:.08em}
+.end-line{flex:1;height:1px;background:var(--line-2)}
+.totop{
+  position:fixed; right:18px; bottom:18px; z-index:50; display:none;
+  padding:11px 15px; font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+  color:var(--ink-2); background:var(--card); border:1px solid var(--line-2); border-radius:2px;
+  cursor:pointer; box-shadow:0 3px 12px rgba(28,27,24,.12);
+  transition:color .2s var(--ease), border-color .2s var(--ease);
+}
+.totop.on{display:block}
+.totop:hover{color:var(--stamp); border-color:var(--stamp)}
 
 .toast{
   position:fixed; bottom:30px; left:50%; transform:translate(-50%,16px); z-index:200; opacity:0;
@@ -321,7 +378,7 @@ footer a:hover{text-decoration:underline}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-.chip:focus-visible,.dl-btn:focus-visible,.lb-btn:focus-visible,.more button:focus-visible,.searchbar input:focus-visible,.lb-close:focus-visible,.lb-nav:focus-visible,.row:focus-visible,.snd:focus-visible{
+.chip:focus-visible,.dl-btn:focus-visible,.lb-btn:focus-visible,.more button:focus-visible,.searchbar input:focus-visible,.lb-close:focus-visible,.lb-nav:focus-visible,.row:focus-visible,.snd:focus-visible,.h-item:focus-visible,.h-clear:focus-visible,.totop:focus-visible{
   outline:2px solid var(--stamp); outline-offset:2px;
 }
 
@@ -367,8 +424,9 @@ footer a:hover{text-decoration:underline}
   </div>
   <div class="searchbar">
     <span class="field-label">检索</span>
-    <input id="q" type="text" placeholder="角色名 / 皮肤 / 道具 / 表情包" autocomplete="off">
+    <input id="q" type="text" placeholder="角色名 / 皮肤 / 道具 / 表情包 / 卷号" autocomplete="off">
     <button class="clear" id="qClear" aria-label="清空">✕</button>
+    <div class="hist" id="hist"></div>
   </div>
   <div class="chips" id="chips"></div>
 </header>
@@ -383,6 +441,7 @@ footer a:hover{text-decoration:underline}
   <div class="list" id="grid"></div>
   <div class="empty" id="empty"><div class="big">無</div><p>未检索到相关档案</p></div>
   <div class="more" id="moreWrap"><button id="more">翻阅更多</button></div>
+  <div class="endcap" id="endcap"><span class="end-line"></span>卷宗到此为止 · 共 <b id="endCount">0</b> 卷<span class="end-line"></span></div>
 </main>
 
 <footer>
@@ -392,7 +451,9 @@ footer a:hover{text-decoration:underline}
   <a href="https://www.taptap.cn/moment/630816060924234891" target="_blank" rel="noopener">怪物篇</a>
   <a href="https://wiki.biligame.com/chaoziran/" target="_blank" rel="noopener">BWIKI</a><br>
   如权利人认为内容不妥，请联系删除。二次发布或商用前请核对授权范围。
+  <div class="signoff">超自然公司 · 第七档案室 · 借阅请登记</div>
 </footer>
+<button class="totop" id="toTop" aria-label="回到卷首">↑ 卷首</button>
 </div>
 
 <div class="lightbox" id="lb">
@@ -402,6 +463,7 @@ footer a:hover{text-decoration:underline}
       <button class="lb-nav prev" id="lbPrev">‹</button>
       <img id="lbImg" src="" alt="">
       <div class="lb-tape"></div>
+      <div class="lb-code"><span class="bars"></span><span class="code-txt" id="lbCode">CZR-0001</span></div>
       <div class="lb-stamp">已归档</div>
       <button class="lb-nav next" id="lbNext">›</button>
     </div>
@@ -443,8 +505,13 @@ footer a:hover{text-decoration:underline}
   var readFill = document.getElementById('readFill');
   var readTxt = document.getElementById('readTxt');
   var lbNeg = document.getElementById('lbNeg');
+  var lbCode = document.getElementById('lbCode');
   var visitN = document.getElementById('visitN');
   var visitR = document.getElementById('visitR');
+  var histEl = document.getElementById('hist');
+  var endcap = document.getElementById('endcap');
+  var endCount = document.getElementById('endCount');
+  var toTop = document.getElementById('toTop');
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(m){
@@ -567,13 +634,25 @@ footer a:hover{text-decoration:underline}
       tosc({type:'sine', f:392, d:.07, v:.045});
       setTimeout(function(){ tosc({type:'sine', f:523, d:.1, v:.045}); }, 85);
       setTimeout(function(){ tosc({type:'sine', f:659, d:.12, v:.035}); }, 170);
+    },
+    toggle: function(){
+      tosc({type:'square', f:1200, d:.004, v:.04});
+      setTimeout(function(){ tosc({type:'square', f:780, d:.006, v:.04}); }, 45);
     }
   };
+  var ambT = null;
   var ambNodes = null;
   function startAmb(){
     if(!ambOn || !sndOn) return;
     try{
       var a = getAC(); if(!a) return;
+      if(!ambT){
+        ambT = setInterval(function(){
+          if(ambOn && sndOn && AC && Math.random() < .5){
+            nseg({type:'bandpass', f0:700, f1:1000, dur:.1, v:.007, a:.03});
+          }
+        }, 9000);
+      }
       if(!ambNodes){
         var g = a.createGain(); g.gain.value = 0.012;
         var o1 = a.createOscillator(); o1.type='sine'; o1.frequency.value = 120; o1.detune.value = 4;
@@ -610,13 +689,13 @@ footer a:hover{text-decoration:underline}
     try{ localStorage.setItem('czr_snd', sndOn ? '1' : '0'); }catch(e){}
     sndUI();
     if(!sndOn) stopAmb();
-    else{ getAC(); SFX.key(); if(ambOn) startAmb(); }
+    else{ getAC(); SFX.toggle(); if(ambOn) startAmb(); }
   });
   ambBtn.addEventListener('click', function(){
     ambOn = !ambOn;
     try{ localStorage.setItem('czr_amb', ambOn ? '1' : '0'); }catch(e){}
     sndUI();
-    if(ambOn){ getAC(); startAmb(); SFX.key(); } else { stopAmb(); }
+    if(ambOn){ getAC(); startAmb(); SFX.toggle(); } else { stopAmb(); }
   });
   function wake(){
     try{ getAC(); if(ambOn) startAmb(); }catch(e){}
@@ -683,7 +762,7 @@ footer a:hover{text-decoration:underline}
     var kw = q.value.trim().toLowerCase();
     if(cat!=='全部' && x.c!==cat) return false;
     if(!kw) return true;
-    return x.n.toLowerCase().indexOf(kw)>=0 || x.c.toLowerCase().indexOf(kw)>=0;
+    return x.n.toLowerCase().indexOf(kw)>=0 || x.c.toLowerCase().indexOf(kw)>=0 || pad4(x.id+1).indexOf(kw)>=0;
   }
   function applyFilter(){
     filtered = DATA.filter(match);
@@ -691,9 +770,42 @@ footer a:hover{text-decoration:underline}
     grid.innerHTML = '';
     empty.style.display = 'none';
     moreWrap.style.display = 'none';
+    endcap.classList.remove('show');
     tip.textContent = (cat==='全部'?'条目清单':cat);
     tipCount.textContent = filtered.length + ' 卷';
+    var kw = q.value.trim();
+    if(kw && hist[0] !== kw){
+      hist.unshift(kw);
+      if(hist.length>8) hist.pop();
+      try{ localStorage.setItem('czr_hist', JSON.stringify(hist)); }catch(e){}
+    }
     render();
+  }
+  var hist = [];
+  try{ hist = JSON.parse(localStorage.getItem('czr_hist')||'[]'); }catch(e){ hist = []; }
+  function histUI(){
+    histEl.innerHTML = '';
+    if(!hist.length){ histEl.classList.remove('on'); return; }
+    var lab = document.createElement('span');
+    lab.className = 'h-label'; lab.textContent = '最近检索';
+    histEl.appendChild(lab);
+    hist.forEach(function(h){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'h-item'; b.textContent = h;
+      b.addEventListener('click', function(){
+        q.value = h; qClear.classList.add('on'); histEl.classList.remove('on'); applyFilter(); SFX.key();
+      });
+      histEl.appendChild(b);
+    });
+    var c = document.createElement('button');
+    c.type = 'button'; c.className = 'h-clear'; c.textContent = '清空';
+    c.addEventListener('click', function(){
+      hist = [];
+      try{ localStorage.removeItem('czr_hist'); }catch(e){}
+      histEl.classList.remove('on');
+    });
+    histEl.appendChild(c);
+    histEl.classList.add('on');
   }
   var scrollT = null;
   function loadNear(){
@@ -754,6 +866,13 @@ footer a:hover{text-decoration:underline}
         var showIn = function(){ d.style.opacity = '1'; d.style.transform = 'none'; setTimeout(function(){ d.style.cssText = ''; }, bi*12+600); };
         requestAnimationFrame(function(){ requestAnimationFrame(showIn); });
         setTimeout(showIn, 60);
+      } else if(bi < 6){
+        d.style.opacity = '0';
+        d.style.transition = 'opacity .3s var(--ease)';
+        setTimeout(function(){
+          d.style.opacity = '1';
+          setTimeout(function(){ d.style.cssText = ''; }, 340);
+        }, bi*30 + 10);
       }
     });
     grid.appendChild(frag);
@@ -767,6 +886,8 @@ footer a:hover{text-decoration:underline}
       moreWrap.style.display = 'none';
     }
     if(filtered.length===0){ empty.style.display='block'; moreWrap.style.display='none'; tipCount.textContent='0 卷'; }
+    endcap.classList.toggle('show', filtered.length > 0 && shown >= filtered.length);
+    endCount.textContent = filtered.length;
     if(filtered.length){
       readFill.style.width = (shown/filtered.length*100).toFixed(1) + '%';
       readTxt.textContent = '已阅 ' + shown + '/' + filtered.length + ' 卷';
@@ -779,6 +900,12 @@ footer a:hover{text-decoration:underline}
   var composing = false;
   q.addEventListener('compositionstart', function(){ composing = true; });
   q.addEventListener('compositionend', function(){ composing = false; });
+  q.addEventListener('focus', histUI);
+  q.addEventListener('click', histUI);
+  q.addEventListener('blur', function(){ setTimeout(function(){ histEl.classList.remove('on'); }, 160); });
+  q.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ clearTimeout(timer); applyFilter(); q.blur(); SFX.bell(); }
+  });
   q.addEventListener('input', function(){
     qClear.classList.toggle('on', !!q.value);
     if(!composing) SFX.key();
@@ -828,6 +955,11 @@ footer a:hover{text-decoration:underline}
     lbStage.classList.add('stamped');
     setTimeout(SFX.stamp, 210);
   }
+  function developFlash(){
+    lbStage.classList.remove('develop');
+    void lbStage.offsetWidth;
+    lbStage.classList.add('develop');
+  }
   function openLb(id){
     var idx = filtered.findIndex(function(x){ return x.id===id; });
     if(idx<0) return;
@@ -839,6 +971,7 @@ footer a:hover{text-decoration:underline}
     requestAnimationFrame(function(){ lb.classList.add('show'); });
     setTimeout(function(){ lb.classList.add('show'); }, 60);
     reStamp();
+    developFlash();
     SFX.shutter();
     setTimeout(SFX.tape, 120);
     readVol++; visitR.textContent = readVol;
@@ -846,15 +979,22 @@ footer a:hover{text-decoration:underline}
     document.body.style.overflow = 'hidden';
     setTimeout(function(){ lbClose.focus(); }, 80);
   }
+  function fixedDate(id){
+    var h = (id*2654435761)>>>0;
+    var day = 1 + (h%28);
+    var mo = 1 + ((h>>>5)%12);
+    var yr = 2026 - ((h>>>9)%3);
+    var hh = (h>>>13)%24, mm = (h>>>17)%60;
+    return yr + '年' + (mo<10?'0':'') + mo + '月' + (day<10?'0':'') + day + '日 ' + (hh<10?'0':'') + hh + ':' + (mm<10?'0':'') + mm;
+  }
   function showLb(){
     var x = curList[curIdx];
     lbImg.alt = x.n;
     lbImg.src = x.p;
     lbName.textContent = '卷号 ' + pad4(x.id+1) + ' · ' + x.n + '.' + x.e;
     lbSize.textContent = x.c + ' / ' + fmtSize(x.s);
-    var d = new Date();
-    var hh = d.getHours(), mm = d.getMinutes();
-    lbTs.textContent = '归档 ' + d.toLocaleDateString('zh-CN') + ' ' + (hh<10?'0':'') + hh + ':' + (mm<10?'0':'') + mm + ' 编号 CZR-' + pad4(x.id+1);
+    lbTs.textContent = '归档 ' + fixedDate(x.id) + ' 编号 CZR-' + pad4(x.id+1);
+    lbCode.textContent = 'CZR-' + pad4(x.id+1);
     lbNeg.textContent = '底片 F-' + pad4(x.id+1);
     var z = ZIPS[x.c] ? REL_BASE + ZIPS[x.c] : REL_BASE;
     lbDl.href = z;
@@ -873,7 +1013,10 @@ footer a:hover{text-decoration:underline}
     curIdx = (curIdx + d + curList.length) % curList.length;
     showLb();
     reStamp();
-    SFX.page();
+    lbImg.classList.remove('switching');
+    void lbImg.offsetWidth;
+    lbImg.classList.add('switching');
+    SFX.shutter();
   }
   lb.addEventListener('click', function(e){ if(e.target===lb) closeLb(); });
   lb.addEventListener('keydown', function(e){
@@ -920,6 +1063,14 @@ footer a:hover{text-decoration:underline}
   }
   tickClock();
   setInterval(tickClock, 1000);
+
+  window.addEventListener('scroll', function(){
+    toTop.classList.toggle('on', window.scrollY > 600);
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+    SFX.page();
+  });
 
   var visits = 1, readVol = 0;
   try{
