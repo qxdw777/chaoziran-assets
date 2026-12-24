@@ -56,13 +56,17 @@ h1::after{
 }
 header.sealed h1::after{width:72px}
 .sub{font-size:12.5px;color:var(--ink-2);letter-spacing:.14em;margin-top:6px}
+.meta-line{
+  font-family:var(--mono); font-size:10px; color:var(--ink-3);
+  letter-spacing:.08em; margin-top:5px;
+}
 .ledger{
   margin-left:auto; display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;
   font-family:var(--mono); font-size:12px; color:var(--ink-2);
 }
 .ledger .cell{text-align:right}
 .ledger .cell b{display:block;font-size:17px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.ledger .cell span{font-size:10.5px;letter-spacing:.12em;color:var(--ink-3)}
+.ledger .cell span{font-size:10.5px;letter-spacing:.08em;color:var(--ink-3);white-space:nowrap}
 .snd{
   display:inline-flex; align-items:center; gap:8px; padding:7px 11px; margin-top:2px;
   font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--ink-2);
@@ -100,6 +104,10 @@ header.sealed h1::after{width:72px}
 
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips-label{
+  flex:none; align-self:center; font-family:var(--mono); font-size:11px; color:var(--ink-3);
+  letter-spacing:.16em; padding:0 6px 0 2px;
+}
 .chip{
   flex:none; padding:9px 14px 8px; font-size:13px; color:var(--ink-2); cursor:pointer;
   background:var(--card); border:1px solid var(--line-2); border-bottom:2px solid var(--line-2);
@@ -114,9 +122,25 @@ header.sealed h1::after{width:72px}
 .chip b{font-family:var(--mono);font-weight:600;font-size:11px;margin-left:6px;opacity:.85}
 
 .dl-strip{
+  position:relative;
   margin-top:22px; padding:14px 16px 16px; border-radius:2px;
   background:var(--card); border:1px solid var(--line-2);
   border-left:3px solid var(--stamp);
+}
+.dl-strip::before,.dl-strip::after{
+  content:""; position:absolute; top:12px; width:9px; height:9px; border-radius:50%;
+  background:var(--paper); border:1px solid var(--line-2);
+  box-shadow:inset 1px 1px 2px rgba(28,27,24,.28);
+}
+.dl-strip::before{left:12px}
+.dl-strip::after{right:12px}
+.seal-tape{
+  position:absolute; top:-10px; right:26px; z-index:1;
+  font-family:"KaiTi","STKaiti","Kaiti SC",serif; font-size:11px; color:var(--stamp);
+  letter-spacing:.2em; padding:2px 10px;
+  background:rgba(219,210,180,.85); border:1px dashed rgba(164,58,42,.55);
+  transform:rotate(2.5deg); pointer-events:none;
+  box-shadow:0 1px 2px rgba(28,27,24,.08);
 }
 .dl-title{
   font-family:var(--serif); font-size:13px; color:var(--ink); letter-spacing:.22em;
@@ -142,6 +166,9 @@ header.sealed h1::after{width:72px}
 }
 .section-tip::after{content:"";flex:1;height:1px;background:var(--line-2)}
 .section-tip b{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--ink-2)}
+.readbar{width:90px;height:2px;background:var(--line-2);overflow:hidden;flex:none}
+.read-fill{display:block;height:100%;width:0;background:var(--stamp);transition:width .5s var(--ease)}
+.read-txt{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.04em;flex:none}
 
 .list{display:flex;flex-direction:column}
 .row{
@@ -225,6 +252,12 @@ header.sealed h1::after{width:72px}
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
 .lb-stage img{max-width:100%;max-height:74vh;object-fit:contain;display:block}
+.lb-stage::after{
+  content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(28,27,24,0) 62%, rgba(28,27,24,.14) 100%);
+}
+.lb-neg{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;white-space:nowrap}
+.lb-hint{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em}
 .lb-stamp{
   position:absolute; right:18px; bottom:16px; z-index:4;
   font-family:"KaiTi","STKaiti","Kaiti SC",serif;
@@ -274,6 +307,11 @@ footer{
 }
 footer a{color:var(--stamp);text-decoration:none}
 footer a:hover{text-decoration:underline}
+.visit{
+  font-family:var(--mono); font-size:11px; color:var(--ink-3); letter-spacing:.08em;
+  margin-bottom:8px;
+}
+.visit b{color:var(--stamp);font-weight:600}
 
 .toast{
   position:fixed; bottom:30px; left:50%; transform:translate(-50%,16px); z-index:200; opacity:0;
@@ -296,6 +334,9 @@ footer a:hover{text-decoration:underline}
   .chip{min-height:44px; display:inline-flex; align-items:center}
   .dl-btn{min-height:44px}
   .more button{min-height:44px}
+  .section-tip{gap:8px;letter-spacing:.1em}
+  .readbar{width:52px}
+  .lb-hint{display:none}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -314,12 +355,15 @@ footer a:hover{text-decoration:underline}
     <div class="title">
       <h1>超自然行动组素材库</h1>
       <div class="sub">非官方调查档案 编号 CZR-2026</div>
+      <div class="meta-line">密级 公开 · 立档 超自然公司素材科 · 载体 数字影像 · 保管 长期</div>
     </div>
     <div class="ledger">
       <div class="cell"><b id="statFiles">0</b><span>已归档卷数</span></div>
       <div class="cell"><b id="statSize">0</b><span>卷宗总量</span></div>
+      <div class="cell"><b id="clock">--:--</b><span>档案室挂钟</span></div>
     </div>
     <button class="snd on" id="sndBtn" aria-pressed="true">音效 <span class="dot"></span></button>
+    <button class="snd off" id="ambBtn" aria-pressed="false">氛围 <span class="dot"></span></button>
   </div>
   <div class="searchbar">
     <span class="field-label">检索</span>
@@ -331,16 +375,18 @@ footer a:hover{text-decoration:underline}
 
 <main>
   <div class="dl-strip" id="dlStrip">
+    <div class="seal-tape">已启封</div>
     <div class="dl-title">分类档案包登记</div>
     <div class="dl-btns" id="dlBtns"></div>
   </div>
-  <div class="section-tip"><span id="tip">条目清单</span><b id="tipCount"></b></div>
+  <div class="section-tip"><span id="tip">条目清单</span><b id="tipCount"></b><span class="readbar"><span class="read-fill" id="readFill"></span></span><span class="read-txt" id="readTxt">已阅 0/0 卷</span></div>
   <div class="list" id="grid"></div>
   <div class="empty" id="empty"><div class="big">無</div><p>未检索到相关档案</p></div>
   <div class="more" id="moreWrap"><button id="more">翻阅更多</button></div>
 </main>
 
 <footer>
+  <div class="visit">本机查阅记录：第 <b id="visitN">1</b> 次到访 · 已翻阅 <b id="visitR">0</b> 卷次</div>
   素材版权归 <a href="https://www.taptap.cn/app/714123" target="_blank" rel="noopener">巨人网络</a> 所有，本站为非官方素材库，仅供玩家创作交流使用<br>
   官方素材来源 <a href="https://www.taptap.cn/moment/630840630582446214" target="_blank" rel="noopener">道具与回收物篇</a>
   <a href="https://www.taptap.cn/moment/630816060924234891" target="_blank" rel="noopener">怪物篇</a>
@@ -362,7 +408,9 @@ footer a:hover{text-decoration:underline}
     <div class="lb-bar">
       <div class="lb-name" id="lbName"></div>
       <div class="lb-size" id="lbSize"></div>
+      <div class="lb-neg" id="lbNeg"></div>
       <div class="lb-ts" id="lbTs"></div>
+      <div class="lb-hint">← → 翻阅 · Esc 合上 · 点空白处关闭</div>
       <div class="lb-act">
         <a class="lb-btn ghost" id="lbOpen" href="#" target="_blank" rel="noopener">新窗口打开</a>
         <a class="lb-btn" id="lbDl" href="#" download>下载该分类档案包</a>
@@ -389,7 +437,14 @@ footer a:hover{text-decoration:underline}
   var toastEl = document.getElementById('toast');
   var topEl = document.getElementById('top');
   var sndBtn = document.getElementById('sndBtn');
+  var ambBtn = document.getElementById('ambBtn');
   var h1 = document.querySelector('h1');
+  var clockEl = document.getElementById('clock');
+  var readFill = document.getElementById('readFill');
+  var readTxt = document.getElementById('readTxt');
+  var lbNeg = document.getElementById('lbNeg');
+  var visitN = document.getElementById('visitN');
+  var visitR = document.getElementById('visitR');
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(m){
@@ -398,8 +453,8 @@ footer a:hover{text-decoration:underline}
   }
 
   var AC = null;
-  var sndOn = true;
-  try{ sndOn = localStorage.getItem('czr_snd') !== '0'; }catch(e){}
+  var sndOn = true, ambOn = false;
+  try{ sndOn = localStorage.getItem('czr_snd') !== '0'; ambOn = localStorage.getItem('czr_amb') === '1'; }catch(e){}
   function getAC(){
     if(!AC){
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -409,72 +464,162 @@ footer a:hover{text-decoration:underline}
     if(AC.state === 'suspended') AC.resume();
     return AC;
   }
-  function tone(o){
+  var _nb = null;
+  function noiseBuf(){
+    var a = getAC(); if(!a) return null;
+    if(!_nb){
+      _nb = a.createBuffer(1, (1.5*a.sampleRate)|0, a.sampleRate);
+      var ch = _nb.getChannelData(0);
+      for(var i=0;i<ch.length;i++) ch[i] = Math.random()*2-1;
+    }
+    return _nb;
+  }
+  function tosc(o){
     if(!sndOn) return;
     try{
       var a = getAC(); if(!a) return;
-      var t = a.currentTime;
+      var t = a.currentTime + (o.delay || 0);
       var osc = a.createOscillator(), g = a.createGain();
       osc.type = o.type || 'sine';
       osc.frequency.setValueAtTime(o.f, t);
-      if(o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.d);
+      if(o.wob){
+        var lfo = a.createOscillator(), lg = a.createGain();
+        lfo.frequency.value = 30; lg.gain.value = o.f * .18;
+        lfo.connect(lg); lg.connect(osc.frequency);
+        lfo.start(t); lfo.stop(t + o.d + .03);
+      } else if(o.f2){
+        osc.frequency.exponentialRampToValueAtTime(o.f2, t + o.d);
+      }
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(o.v || .06, t + .005);
+      g.gain.exponentialRampToValueAtTime(o.v || .06, t + .004);
       g.gain.exponentialRampToValueAtTime(0.0001, t + o.d);
       osc.connect(g); g.connect(a.destination);
       osc.start(t); osc.stop(t + o.d + .03);
     }catch(e){}
   }
-  function hiss(o){
+  function nseg(o){
     if(!sndOn) return;
     try{
       var a = getAC(); if(!a) return;
-      var t = a.currentTime;
-      var dur = o.d || .15, len = Math.max(1, (dur * a.sampleRate) | 0);
-      var buf = a.createBuffer(1, len, a.sampleRate);
-      var ch = buf.getChannelData(0);
-      for(var i=0;i<len;i++) ch[i] = Math.random()*2-1;
-      var src = a.createBufferSource(); src.buffer = buf;
-      var bp = a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = o.bp || 800; bp.Q.value = .8;
+      var t = a.currentTime + (o.delay || 0);
+      var src = a.createBufferSource(); src.buffer = noiseBuf();
+      var flt = a.createBiquadFilter();
+      flt.type = o.type || 'bandpass';
+      flt.frequency.setValueAtTime(o.f0, t);
+      if(o.f1) flt.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
+      flt.Q.value = o.q || .8;
       var g = a.createGain();
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(o.v || .05, t + .008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(a.destination);
-      src.start(t); src.stop(t + dur + .03);
+      g.gain.exponentialRampToValueAtTime(o.v, t + (o.a || .004));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+      src.connect(flt); flt.connect(g); g.connect(a.destination);
+      src.start(t, Math.random()*.5); src.stop(t + o.dur + .03);
     }catch(e){}
   }
   var SFX = {
+    key: function(){
+      tosc({type:'square', f:2900, d:.004, v:.045});
+      tosc({type:'sine', f:210, f2:120, d:.03, v:.08});
+      nseg({type:'highpass', f0:5000, dur:.012, v:.025});
+    },
+    bell: function(){
+      tosc({type:'sine', f:1830, d:.24, v:.045});
+      tosc({type:'sine', f:2440, d:.16, v:.028, delay:.012});
+    },
+    carriage: function(){
+      nseg({type:'bandpass', f0:420, f1:2400, dur:.2, v:.045, a:.02});
+      setTimeout(function(){ tosc({type:'square', f:700, d:.008, v:.03}); }, 190);
+    },
+    typeLine: function(){
+      for(var i=0;i<9;i++){
+        (function(i){ setTimeout(function(){ SFX.key(); }, 320 + i*110); })(i);
+      }
+      setTimeout(SFX.bell, 320 + 9*110 + 60);
+      setTimeout(SFX.carriage, 320 + 9*110 + 150);
+    },
     stamp: function(){
-      tone({type:'sine', f:170, f2:56, d:.17, v:.2});
-      hiss({dur:.12, bp:1900, v:.08});
-      setTimeout(function(){ tone({type:'sine', f:92, f2:66, d:.1, v:.1}); }, 40);
+      tosc({type:'sine', f:140, f2:48, d:.2, v:.24});
+      nseg({type:'lowpass', f0:650, dur:.05, v:.12});
+      tosc({type:'triangle', f:255, f2:205, d:.14, v:.06, delay:.012});
+      setTimeout(function(){ tosc({type:'sine', f:85, f2:58, d:.12, v:.09, delay:.04}); }, 45);
     },
     shutter: function(){
-      tone({type:'square', f:2100, d:.01, v:.045});
-      setTimeout(function(){ tone({type:'square', f:1500, d:.014, v:.045}); }, 70);
+      tosc({type:'square', f:3400, d:.007, v:.055});
+      setTimeout(function(){ tosc({type:'square', f:2600, d:.01, v:.045}); }, 65);
+      for(var i=0;i<3;i++){
+        (function(i){ setTimeout(function(){ tosc({type:'square', f:1800, d:.004, v:.03}); }, 140 + i*38); })(i);
+      }
     },
-    page: function(){ hiss({dur:.16, bp:650, v:.06}); },
-    tape: function(){ hiss({dur:.3, bp:2800, v:.05}); },
-    tick: function(){ tone({type:'square', f:1400, d:.005, v:.025}); },
+    page: function(){
+      nseg({type:'bandpass', f0:550, f1:950, dur:.13, v:.055, a:.012});
+      setTimeout(function(){ nseg({type:'highpass', f0:3800, dur:.09, v:.026, a:.01}); }, 55);
+    },
+    tape: function(){
+      nseg({type:'bandpass', f0:2600, dur:.26, v:.045, a:.01});
+      setTimeout(function(){ nseg({type:'highpass', f0:3000, dur:.05, v:.035}); }, 245);
+    },
+    glitch: function(){
+      tosc({type:'square', f:420, d:.1, v:.04, wob:true});
+      nseg({type:'bandpass', f0:1200, dur:.1, v:.035});
+      tosc({type:'sine', f:55, d:.3, v:.11});
+    },
     done: function(){
-      tone({type:'sine', f:392, d:.07, v:.05});
-      setTimeout(function(){ tone({type:'sine', f:523, d:.09, v:.05}); }, 80);
+      tosc({type:'sine', f:392, d:.07, v:.045});
+      setTimeout(function(){ tosc({type:'sine', f:523, d:.1, v:.045}); }, 85);
+      setTimeout(function(){ tosc({type:'sine', f:659, d:.12, v:.035}); }, 170);
     }
   };
+  var ambNodes = null;
+  function startAmb(){
+    if(!ambOn || !sndOn) return;
+    try{
+      var a = getAC(); if(!a) return;
+      if(!ambNodes){
+        var g = a.createGain(); g.gain.value = 0.012;
+        var o1 = a.createOscillator(); o1.type='sine'; o1.frequency.value = 120; o1.detune.value = 4;
+        var o2 = a.createOscillator(); o2.type='sine'; o2.frequency.value = 240;
+        var og = a.createGain(); og.gain.value = .22;
+        o1.connect(og); o2.connect(og); og.connect(g);
+        var src = a.createBufferSource(); src.buffer = noiseBuf(); src.loop = true;
+        var lp = a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 300;
+        var ng = a.createGain(); ng.gain.value = .18;
+        src.connect(lp); lp.connect(ng); ng.connect(g);
+        g.connect(a.destination);
+        o1.start(); o2.start(); src.start();
+        ambNodes = {g:g, o1:o1, o2:o2, src:src};
+      } else {
+        ambNodes.g.gain.setTargetAtTime(.012, a.currentTime, .4);
+      }
+    }catch(e){}
+  }
+  function stopAmb(){
+    if(ambNodes && AC){
+      try{ ambNodes.g.gain.setTargetAtTime(.0001, AC.currentTime, .25); }catch(e){}
+    }
+  }
   function sndUI(){
     sndBtn.classList.toggle('on', sndOn);
     sndBtn.classList.toggle('off', !sndOn);
     sndBtn.setAttribute('aria-pressed', sndOn);
+    ambBtn.classList.toggle('on', ambOn);
+    ambBtn.classList.toggle('off', !ambOn);
+    ambBtn.setAttribute('aria-pressed', ambOn);
   }
   sndBtn.addEventListener('click', function(){
     sndOn = !sndOn;
     try{ localStorage.setItem('czr_snd', sndOn ? '1' : '0'); }catch(e){}
     sndUI();
-    if(sndOn){ getAC(); SFX.tick(); }
+    if(!sndOn) stopAmb();
+    else{ getAC(); SFX.key(); if(ambOn) startAmb(); }
+  });
+  ambBtn.addEventListener('click', function(){
+    ambOn = !ambOn;
+    try{ localStorage.setItem('czr_amb', ambOn ? '1' : '0'); }catch(e){}
+    sndUI();
+    if(ambOn){ getAC(); startAmb(); SFX.key(); } else { stopAmb(); }
   });
   function wake(){
-    try{ getAC(); }catch(e){}
+    try{ getAC(); if(ambOn) startAmb(); }catch(e){}
   }
   document.addEventListener('pointerdown', wake, {passive:true});
   document.addEventListener('keydown', wake, {passive:true});
@@ -530,7 +675,7 @@ footer a:hover{text-decoration:underline}
   countUp(document.getElementById('statFiles'), totalFiles, '');
   document.getElementById('statSize').textContent = totalSize;
 
-  chipsEl.innerHTML = cats.map(function(c,i){
+  chipsEl.innerHTML = '<span class="chips-label">卷宗</span>' + cats.map(function(c,i){
     return '<span class="chip'+(i===0?' on':'')+'" data-c="'+esc(c)+'" tabindex="0" role="button" aria-pressed="'+(i===0)+'">'+esc(c)+' <b>'+(catCount[c]||0)+'</b></span>';
   }).join('');
 
@@ -599,6 +744,7 @@ footer a:hover{text-decoration:underline}
           if(Math.random()<0.05){
             var im = d.querySelector('.r-thumb');
             im.classList.add('glitch');
+            SFX.glitch();
             setTimeout(function(){ im.classList.remove('glitch'); }, 360);
           }
         });
@@ -621,10 +767,21 @@ footer a:hover{text-decoration:underline}
       moreWrap.style.display = 'none';
     }
     if(filtered.length===0){ empty.style.display='block'; moreWrap.style.display='none'; tipCount.textContent='0 卷'; }
+    if(filtered.length){
+      readFill.style.width = (shown/filtered.length*100).toFixed(1) + '%';
+      readTxt.textContent = '已阅 ' + shown + '/' + filtered.length + ' 卷';
+    } else {
+      readFill.style.width = '0%';
+      readTxt.textContent = '已阅 0/0 卷';
+    }
   }
 
+  var composing = false;
+  q.addEventListener('compositionstart', function(){ composing = true; });
+  q.addEventListener('compositionend', function(){ composing = false; });
   q.addEventListener('input', function(){
     qClear.classList.toggle('on', !!q.value);
+    if(!composing) SFX.key();
     clearTimeout(timer);
     timer = setTimeout(applyFilter, 160);
   });
@@ -684,6 +841,8 @@ footer a:hover{text-decoration:underline}
     reStamp();
     SFX.shutter();
     setTimeout(SFX.tape, 120);
+    readVol++; visitR.textContent = readVol;
+    try{ localStorage.setItem('czr_read', readVol); }catch(e){}
     document.body.style.overflow = 'hidden';
     setTimeout(function(){ lbClose.focus(); }, 80);
   }
@@ -696,6 +855,7 @@ footer a:hover{text-decoration:underline}
     var d = new Date();
     var hh = d.getHours(), mm = d.getMinutes();
     lbTs.textContent = '归档 ' + d.toLocaleDateString('zh-CN') + ' ' + (hh<10?'0':'') + hh + ':' + (mm<10?'0':'') + mm + ' 编号 CZR-' + pad4(x.id+1);
+    lbNeg.textContent = '底片 F-' + pad4(x.id+1);
     var z = ZIPS[x.c] ? REL_BASE + ZIPS[x.c] : REL_BASE;
     lbDl.href = z;
     lbDl.setAttribute('download', ZIPS[x.c] || 'assets.zip');
@@ -745,20 +905,30 @@ footer a:hover{text-decoration:underline}
     setTimeout(SFX.done, 300);
   });
 
-  function typeSound(){
-    if(!sndOn || !AC) return;
-    for(var i=0;i<9;i++){
-      (function(i){ setTimeout(function(){ SFX.tick(); }, 320 + i*115); })(i);
-    }
-  }
   function sealTop(){
     topEl.classList.add('sealed');
-    typeSound();
+    SFX.typeLine();
     setTimeout(function(){ h1.classList.add('typed'); }, 1450);
   }
   requestAnimationFrame(sealTop);
   setTimeout(sealTop, 150);
   applyFilter();
+
+  function tickClock(){
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    clockEl.textContent = (h<10?'0':'')+h + ':' + (m<10?'0':'')+m;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  var visits = 1, readVol = 0;
+  try{
+    visits = (parseInt(localStorage.getItem('czr_visit'),10)||0) + 1;
+    readVol = parseInt(localStorage.getItem('czr_read'),10)||0;
+    localStorage.setItem('czr_visit', visits);
+  }catch(e){}
+  visitN.textContent = visits;
+  visitR.textContent = readVol;
 })();
 </script>
 </body>
