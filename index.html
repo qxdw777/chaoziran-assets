@@ -128,11 +128,17 @@ header.sealed h1::after{width:72px}
   letter-spacing:.16em; padding:0 6px 0 2px;
 }
 .chip{
+  position:relative;
   flex:none; padding:9px 14px 8px; font-size:13px; color:var(--ink-2); cursor:pointer;
   background:var(--card); border:1px solid var(--line-2); border-bottom:2px solid var(--line-2);
   border-radius:2px 2px 0 0; user-select:none;
   transition:background .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
 }
+.chip::before{
+  content:""; position:absolute; top:-1px; left:50%; margin-left:-7px; width:14px; height:5px;
+  background:var(--paper); border:1px solid var(--line-2); border-top:none; border-radius:0 0 3px 3px;
+}
+.chip.on::before{background:var(--paper); border-color:rgba(164,58,42,.45)}
 .chip:hover{color:var(--ink); border-color:var(--stamp); border-bottom-color:var(--stamp)}
 .chip:active{background:var(--card-2)}
 .chip.on{
@@ -209,6 +215,7 @@ header.sealed h1::after{width:72px}
 .r-no{
   grid-area:no; font-family:var(--mono); font-size:11px; color:var(--ink-3);
   letter-spacing:.06em; white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
 }
 .r-thumb{
   grid-area:thumb; width:64px; height:64px; object-fit:cover; display:block;
@@ -257,6 +264,12 @@ header.sealed h1::after{width:72px}
 .more button:active{transform:translateY(1px)}
 .empty{text-align:center; padding:70px 20px; color:var(--ink-2); display:none}
 .empty .big{font-family:var(--serif); font-size:40px; color:var(--line-2); margin-bottom:12px}
+.empty .no-stamp{
+  display:inline-block; font-family:"KaiTi","STKaiti","Kaiti SC",serif;
+  font-size:13px; color:var(--stamp); letter-spacing:.3em;
+  border:2px solid var(--stamp); border-radius:3px; padding:3px 14px;
+  transform:rotate(-8deg); margin:10px 0 14px; opacity:.85;
+}
 .empty p{font-size:13.5px; letter-spacing:.12em}
 
 .lightbox{
@@ -340,6 +353,7 @@ header.sealed h1::after{width:72px}
   color:#f2efe6; background:var(--stamp); border:1px solid var(--stamp); font-weight:700;
   transition:background .2s var(--ease);
 }
+.lb-btn.done{background:var(--ink); border-color:var(--ink)}
 .lb-btn:hover{background:var(--stamp-2); border-color:var(--stamp-2)}
 .lb-btn:active{transform:translateY(1px)}
 .lb-btn.ghost{color:var(--ink); background:transparent; border-color:var(--line-2)}
@@ -396,6 +410,45 @@ footer a:hover{text-decoration:underline}
   transition:all .35s var(--ease);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+.pagebar{
+  position:fixed; top:0; left:0; height:2px; width:0; z-index:300; pointer-events:none;
+  background:var(--stamp); transition:width .15s linear;
+}
+
+.manual{
+  position:fixed; inset:0; z-index:150; display:none; align-items:center; justify-content:center;
+  background:rgba(237,237,235,.93); opacity:0; transition:opacity .25s var(--ease);
+}
+.manual.on{display:flex}
+.manual.show{opacity:1}
+.manual-card{
+  background:var(--card); border:1px solid var(--line-2); border-radius:2px;
+  box-shadow:0 18px 50px rgba(28,27,24,.18);
+  padding:26px 30px 20px; max-width:330px; width:88vw; position:relative;
+  transform:scale(.94) translateY(8px); transition:transform .35s var(--ease);
+}
+.manual.show .manual-card{transform:none}
+.manual-title{
+  font-family:var(--serif); font-size:16px; font-weight:700; letter-spacing:.2em;
+  margin-bottom:14px; color:var(--ink);
+}
+.m-row{
+  display:flex; gap:14px; align-items:baseline; padding:6px 0;
+  border-bottom:1px dashed var(--line);
+}
+.m-row b{font-family:var(--mono); font-size:12px; color:var(--stamp); min-width:58px; text-align:right; font-weight:600}
+.m-row span{font-size:13px; color:var(--ink-2); letter-spacing:.08em}
+.manual-foot{
+  margin-top:14px; font-family:"KaiTi","STKaiti","Kaiti SC",serif;
+  font-size:11px; color:var(--ink-3); letter-spacing:.3em; text-align:center;
+}
+.manual-close{
+  position:absolute; top:10px; right:10px; width:30px; height:30px; border:1px solid var(--line-2);
+  background:var(--paper); color:var(--ink-2); font-size:13px; cursor:pointer; border-radius:2px;
+  transition:all .2s var(--ease);
+}
+.manual-close:hover{color:#fff; background:var(--stamp); border-color:var(--stamp)}
 
 .chip:focus-visible,.dl-btn:focus-visible,.lb-btn:focus-visible,.more button:focus-visible,.searchbar input:focus-visible,.lb-close:focus-visible,.lb-nav:focus-visible,.row:focus-visible,.snd:focus-visible,.h-item:focus-visible,.h-clear:focus-visible,.totop:focus-visible{
   outline:2px solid var(--stamp); outline-offset:2px;
@@ -459,7 +512,7 @@ footer a:hover{text-decoration:underline}
   </div>
   <div class="section-tip"><span id="tip">条目清单</span><b id="tipCount"></b><span class="readbar"><span class="read-fill" id="readFill"></span></span><span class="read-txt" id="readTxt">已阅 0/0 卷</span></div>
   <div class="list" id="grid"></div>
-  <div class="empty" id="empty"><div class="big">無</div><p>未检索到相关档案</p></div>
+  <div class="empty" id="empty"><div class="big">無</div><div class="no-stamp">查无此卷</div><p>未检索到相关档案</p></div>
   <div class="more" id="moreWrap"><button id="more">翻阅更多</button></div>
   <div class="endcap" id="endcap"><span class="end-line"></span>卷宗到此为止 · 共 <b id="endCount">0</b> 卷<span class="end-line"></span></div>
 </main>
@@ -502,6 +555,19 @@ footer a:hover{text-decoration:underline}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="pagebar" id="pageBar"></div>
+<div class="manual" id="manual" tabindex="-1">
+  <div class="manual-card">
+    <button class="manual-close" id="manualClose" aria-label="合上手册">✕</button>
+    <div class="manual-title">档案室操作手册</div>
+    <div class="m-row"><b>← →</b><span>翻卷</span></div>
+    <div class="m-row"><b>Esc</b><span>合上卷宗 / 手册</span></div>
+    <div class="m-row"><b>Enter</b><span>确认检索（带铃）</span></div>
+    <div class="m-row"><b>Tab</b><span>灯箱内移动焦点</span></div>
+    <div class="m-row"><b>?</b><span>开合本手册</span></div>
+    <div class="manual-foot">纸张易碎 · 请勿折角</div>
+  </div>
+</div>
 
 <script src="site_data.js"></script>
 <script>
@@ -535,6 +601,9 @@ footer a:hover{text-decoration:underline}
   var endcap = document.getElementById('endcap');
   var endCount = document.getElementById('endCount');
   var toTop = document.getElementById('toTop');
+  var pageBar = document.getElementById('pageBar');
+  var manual = document.getElementById('manual');
+  var manualCloseBtn = document.getElementById('manualClose');
 
   function esc(s){
     return String(s).replace(/[&<>"']/g, function(m){
@@ -661,6 +730,21 @@ footer a:hover{text-decoration:underline}
     toggle: function(){
       tosc({type:'square', f:1200, d:.004, v:.04});
       setTimeout(function(){ tosc({type:'square', f:780, d:.006, v:.04}); }, 45);
+    },
+    drawerOpen: function(){
+      nseg({type:'lowpass', f0:900, f1:300, dur:.28, v:.055, a:.02});
+      setTimeout(function(){ tosc({type:'sine', f:130, f2:88, d:.06, v:.05, delay:.26}); }, 0);
+    },
+    drawerClose: function(){
+      nseg({type:'lowpass', f0:300, f1:1300, dur:.2, v:.055, a:.02});
+      setTimeout(function(){ tosc({type:'sine', f:165, f2:70, d:.09, v:.085, delay:.15}); }, 0);
+    },
+    eraser: function(){
+      nseg({type:'bandpass', f0:1400, f1:2000, dur:.12, v:.03, a:.008});
+      nseg({type:'bandpass', f0:900, dur:.1, v:.028, delay:.05});
+    },
+    scrollBack: function(){
+      nseg({type:'bandpass', f0:600, f1:1800, dur:.5, v:.045, a:.03});
     }
   };
   var ambT = null;
@@ -856,7 +940,14 @@ footer a:hover{text-decoration:underline}
 
   function render(count){
     var batch = filtered.slice(shown, shown + (count || PAGE));
-    if(!batch.length){ moreWrap.style.display='none'; return; }
+    if(!batch.length){
+      moreWrap.style.display='none';
+      if(filtered.length===0){
+        empty.style.display='block';
+        tipCount.textContent='0 卷';
+      }
+      return;
+    }
     var stagger = firstRender;
     var html = '';
     batch.forEach(function(x, bi){
@@ -970,7 +1061,7 @@ footer a:hover{text-decoration:underline}
     timer = setTimeout(applyFilter, 160);
   });
   qClear.addEventListener('click', function(){
-    q.value=''; qClear.classList.remove('on'); applyFilter(); q.focus();
+    q.value=''; qClear.classList.remove('on'); applyFilter(); q.focus(); SFX.eraser();
   });
   chipsEl.addEventListener('click', function(e){
     var chip = e.target.closest('.chip');
@@ -1023,12 +1114,15 @@ footer a:hover{text-decoration:underline}
     lastFocus = document.activeElement;
     curList = filtered; curIdx = idx;
     showLb();
+    var tapeEl = document.querySelector('.lb-tape');
+    tapeEl.style.transform = 'rotate(' + (Math.random()*5-2.5).toFixed(1) + 'deg)';
     lb.classList.add('on');
     void lb.offsetWidth;
     requestAnimationFrame(function(){ lb.classList.add('show'); });
     setTimeout(function(){ lb.classList.add('show'); }, 60);
     reStamp();
     developFlash();
+    SFX.drawerOpen();
     SFX.shutter();
     setTimeout(SFX.tape, 120);
     readVol++; visitR.textContent = readVol;
@@ -1064,7 +1158,7 @@ footer a:hover{text-decoration:underline}
     lb.classList.remove('show');
     setTimeout(function(){ lb.classList.remove('on'); }, 320);
     document.body.style.overflow = '';
-    SFX.page();
+    SFX.drawerClose();
     if(lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function stepLb(d){
@@ -1088,7 +1182,34 @@ footer a:hover{text-decoration:underline}
   lbClose.addEventListener('click', closeLb);
   lbPrev.addEventListener('click', function(e){ e.stopPropagation(); stepLb(-1); });
   lbNext.addEventListener('click', function(e){ e.stopPropagation(); stepLb(1); });
+  function toggleManual(force){
+    var on = force !== undefined ? force : !manual.classList.contains('on');
+    if(on){
+      manual.classList.add('on');
+      void manual.offsetWidth;
+      manual.classList.add('show');
+      manual.focus();
+      document.body.style.overflow = 'hidden';
+      SFX.page();
+    } else {
+      manual.classList.remove('show');
+      setTimeout(function(){ manual.classList.remove('on'); }, 260);
+      document.body.style.overflow = '';
+    }
+  }
+  manualCloseBtn.addEventListener('click', function(){ toggleManual(false); });
+  manual.addEventListener('click', function(e){ if(e.target === manual) toggleManual(false); });
   document.addEventListener('keydown', function(e){
+    var isHelp = e.key === '?' || (e.key === '/' && e.shiftKey);
+    if(manual.classList.contains('on')){
+      if(e.key === 'Escape' || isHelp) toggleManual(false);
+      return;
+    }
+    if(isHelp && e.target !== q && !lb.classList.contains('on')){
+      e.preventDefault();
+      toggleManual();
+      return;
+    }
     if(!lb.classList.contains('on')) return;
     if(e.key==='Escape') closeLb();
     if(e.key==='ArrowLeft') stepLb(-1);
@@ -1102,6 +1223,11 @@ footer a:hover{text-decoration:underline}
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1800);
   }
   lbDl.addEventListener('click', function(){
+    var t = lbDl.firstChild;
+    var old = t.textContent;
+    t.textContent = '已登记「' + (curList[curIdx].c) + '」';
+    lbDl.classList.add('done');
+    setTimeout(function(){ t.textContent = old; lbDl.classList.remove('done'); }, 1400);
     setTimeout(function(){ toast('正在下载「' + (curList[curIdx].c) + '」档案包'); },50);
     setTimeout(SFX.done, 300);
   });
@@ -1124,10 +1250,13 @@ footer a:hover{text-decoration:underline}
 
   window.addEventListener('scroll', function(){
     toTop.classList.toggle('on', window.scrollY > 600);
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    pageBar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0).toFixed(2) + '%';
   }, {passive:true});
   toTop.addEventListener('click', function(){
     window.scrollTo({top:0, behavior:'smooth'});
-    SFX.page();
+    SFX.scrollBack();
   });
 
   var visits = 1, readVol = 0;
