@@ -126,6 +126,7 @@ header.sealed h1::after{width:72px}
 
 .list{display:flex;flex-direction:column}
 .row{
+  position:relative;
   display:grid; gap:12px; align-items:center; cursor:pointer;
   grid-template-columns:56px 64px 1fr 56px;
   grid-template-areas:"no thumb info ext";
@@ -143,8 +144,23 @@ header.sealed h1::after{width:72px}
 .r-thumb{
   grid-area:thumb; width:64px; height:64px; object-fit:cover; display:block;
   border:1px solid var(--line-2); padding:2px; background:#fff;
+  transition:filter .85s var(--ease);
 }
-.r-thumb.lazy-blur{filter:blur(6px)}
+.r-thumb.lazy-blur{filter:blur(11px) brightness(.7) contrast(1.5)}
+@keyframes glitchA{
+  0%{transform:translate(0,0)} 20%{transform:translate(-2px,1px) skewX(1.5deg)} 40%{transform:translate(2px,-1px) skewX(-1deg)}
+  60%{transform:translate(-1px,0)} 80%{transform:translate(1px,1px)} 100%{transform:translate(0,0)}
+}
+.r-thumb.glitch{animation:glitchA .32s steps(3,end) 1; filter:hue-rotate(30deg) contrast(1.3) saturate(1.4)}
+.anno{
+  position:absolute; top:-9px; right:16px; z-index:2;
+  font-family:"KaiTi","STKaiti","Kaiti SC",serif;
+  font-size:11px; color:var(--stamp); letter-spacing:.1em;
+  border:1.5px solid var(--stamp); border-radius:2px;
+  padding:1px 6px; background:rgba(247,246,242,.94);
+  transform:rotate(-7deg); pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(247,246,242,.6);
+}
 .r-info{grid-area:info; min-width:0}
 .r-name{
   font-size:14px; font-weight:600; color:var(--ink);
@@ -190,6 +206,22 @@ header.sealed h1::after{width:72px}
   display:flex; align-items:center; justify-content:center; padding:18px;
 }
 .lb-stage img{max-width:100%;max-height:74vh;object-fit:contain;display:block}
+.lb-stamp{
+  position:absolute; right:18px; bottom:16px; z-index:4;
+  font-family:"KaiTi","STKaiti","Kaiti SC",serif;
+  font-size:14px; font-weight:700; color:var(--stamp); letter-spacing:.14em;
+  border:2px solid var(--stamp); border-radius:3px; padding:2px 9px;
+  background:rgba(255,255,255,.72);
+  box-shadow:inset 0 0 0 1px var(--stamp);
+  transform:rotate(-11deg) scale(1.7); opacity:0; pointer-events:none;
+}
+.lb-stage.stamped .lb-stamp{opacity:1; transform:rotate(-11deg) scale(1); transition:opacity .25s var(--ease), transform .42s cubic-bezier(.34,1.56,.64,1)}
+.lb-tape{
+  position:absolute; top:-3px; left:50%; margin-left:-46px; width:92px; height:24px; z-index:3;
+  background:rgba(219,210,180,.6); transform:rotate(-2.5deg); pointer-events:none;
+  box-shadow:0 1px 3px rgba(28,27,24,.12);
+}
+.lb-ts{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;white-space:nowrap}
 .lb-bar{display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:0 4px}
 .lb-name{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--ink);word-break:break-all}
 .lb-size{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);white-space:nowrap}
@@ -302,11 +334,14 @@ footer a:hover{text-decoration:underline}
       <button class="lb-close" id="lbClose">✕</button>
       <button class="lb-nav prev" id="lbPrev">‹</button>
       <img id="lbImg" src="" alt="">
+      <div class="lb-tape"></div>
+      <div class="lb-stamp">已归档</div>
       <button class="lb-nav next" id="lbNext">›</button>
     </div>
     <div class="lb-bar">
       <div class="lb-name" id="lbName"></div>
       <div class="lb-size" id="lbSize"></div>
+      <div class="lb-ts" id="lbTs"></div>
       <div class="lb-act">
         <a class="lb-btn ghost" id="lbOpen" href="#" target="_blank" rel="noopener">新窗口打开</a>
         <a class="lb-btn" id="lbDl" href="#" download>下载该分类档案包</a>
@@ -429,22 +464,30 @@ footer a:hover{text-decoration:underline}
       d.setAttribute('aria-label', x.n + '，' + x.c);
       if(stagger){ d.style.opacity = '0'; d.style.transform = 'translateY(6px)'; d.style.transition = 'opacity .4s var(--ease) '+ (bi*12) +'ms, transform .4s var(--ease) '+ (bi*12) +'ms'; }
       var ext = x.e.toUpperCase();
+      var annoTags = ['疑点','已核实','待查','异常'];
+      var anno = ((x.id*2654435761)>>>0)%100 < 6 ? '<span class="anno">'+annoTags[x.id%4]+'</span>' : '';
       d.innerHTML =
         '<span class="r-no">'+pad4(x.id+1)+'</span>'+
         '<img class="r-thumb lazy-blur" data-src="'+x.t+'" alt="'+x.n.replace(/"/g,'&quot;')+'">'+
         '<div class="r-info"><div class="r-name" title="'+x.n.replace(/"/g,'&quot;')+'">'+x.n+'</div>'+
         '<div class="r-meta"><span class="r-cat">'+x.c+'</span><span class="r-size">'+fmtSize(x.s)+'</span></div></div>'+
-        '<span class="r-ext">'+ext+'</span>';
+        '<span class="r-ext">'+ext+'</span>'+anno;
       d.addEventListener('click', function(){ openLb(x.id); });
       d.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openLb(x.id); } });
+      if(window.matchMedia('(hover:hover)').matches){
+        d.addEventListener('mouseenter', function(){
+          if(Math.random()<0.05){
+            var im = d.querySelector('.r-thumb');
+            im.classList.add('glitch');
+            setTimeout(function(){ im.classList.remove('glitch'); }, 360);
+          }
+        });
+      }
       frag.appendChild(d);
       if(stagger){
-        requestAnimationFrame(function(){
-          requestAnimationFrame(function(){
-            d.style.opacity = '1'; d.style.transform = 'none';
-            setTimeout(function(){ d.style.cssText = ''; }, bi*12+600);
-          });
-        });
+        var showIn = function(){ d.style.opacity = '1'; d.style.transform = 'none'; setTimeout(function(){ d.style.cssText = ''; }, bi*12+600); };
+        requestAnimationFrame(function(){ requestAnimationFrame(showIn); });
+        setTimeout(showIn, 60);
       }
     });
     grid.appendChild(frag);
@@ -491,6 +534,8 @@ footer a:hover{text-decoration:underline}
   var lbImg = document.getElementById('lbImg');
   var lbName = document.getElementById('lbName');
   var lbSize = document.getElementById('lbSize');
+  var lbTs = document.getElementById('lbTs');
+  var lbStage = document.querySelector('.lb-stage');
   var lbDl = document.getElementById('lbDl');
   var lbOpen = document.getElementById('lbOpen');
   var curIdx = -1;
@@ -502,7 +547,12 @@ footer a:hover{text-decoration:underline}
     curList = filtered; curIdx = idx;
     showLb();
     lb.classList.add('on');
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ lb.classList.add('show'); }); });
+    void lb.offsetWidth;
+    requestAnimationFrame(function(){ lb.classList.add('show'); });
+    setTimeout(function(){ lb.classList.add('show'); }, 60);
+    lbStage.classList.remove('stamped');
+    void lbStage.offsetWidth;
+    lbStage.classList.add('stamped');
     document.body.style.overflow = 'hidden';
   }
   function showLb(){
@@ -510,6 +560,7 @@ footer a:hover{text-decoration:underline}
     lbImg.src = x.p;
     lbName.textContent = '卷号 ' + pad4(x.id+1) + ' · ' + x.n + '.' + x.e;
     lbSize.textContent = x.c + ' / ' + fmtSize(x.s);
+    lbTs.textContent = '归档 ' + new Date().toLocaleDateString('zh-CN') + ' 编号 CZR-' + pad4(x.id+1);
     var z = ZIPS[x.c] ? REL_BASE + ZIPS[x.c] : REL_BASE;
     lbDl.href = z;
     lbDl.setAttribute('download', ZIPS[x.c] || 'assets.zip');
