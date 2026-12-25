@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="《超自然行动组》非官方素材库 · 1540 卷角色皮肤/怪物/道具/表情包档案，分类打包下载，支持检索、收藏与卷号直达。">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:title" content="超自然行动组素材库 · 调查档案">
+<meta property="og:description" content="1540 卷视觉素材档案 · 分类打包下载 · 检索/收藏/卷号直达">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://qxdw777.github.io/chaoziran-assets/">
+<meta property="og:image" content="https://qxdw777.github.io/chaoziran-assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'">
 <title>超自然行动组素材库 · 调查档案</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' fill='%23a43a2a'/%3E%3Ctext x='12' y='16.5' font-size='11' text-anchor='middle' fill='%23f2efe6' font-family='serif'%3E档%3C/text%3E%3C/svg%3E">
@@ -310,8 +317,12 @@ header.sealed h1::after{width:72px}
   border:1px solid var(--line-2); background:#fff;
   box-shadow:0 18px 50px rgba(28,27,24,.18);
   display:flex; align-items:center; justify-content:center; padding:18px;
+  min-height:220px;
 }
 .lb-stage img{max-width:100%;max-height:74vh;object-fit:contain;display:block}
+.lb-stage img.developing{filter:blur(9px) brightness(.82) contrast(1.15)}
+.lb-stage img.developed{animation:devFull .5s var(--ease) 1}
+@keyframes devFull{0%{filter:blur(9px) brightness(.82)}100%{filter:none}}
 .lb-stage img.switching{animation:switchA .3s var(--ease) 1}
 @keyframes switchA{0%{opacity:0;transform:translateX(34px)}100%{opacity:1;transform:none}}
 .lb-slip{
@@ -1239,7 +1250,20 @@ footer a:hover{text-decoration:underline}
     var x = curList[curIdx];
     var up = encPath(x.p);
     lbImg.alt = x.n;
-    lbImg.src = up;
+    lbImg.src = thumbSrc(x.id);
+    lbImg.classList.remove('developed');
+    lbImg.classList.add('developing');
+    var pre = new Image();
+    pre.onload = function(){
+      if(curIdx >= 0 && curList[curIdx] === x){
+        lbImg.src = up;
+        lbImg.classList.remove('developing');
+        lbImg.classList.add('developed');
+        setTimeout(function(){ lbImg.classList.remove('developed'); }, 600);
+      }
+    };
+    pre.onerror = function(){ lbImg.classList.remove('developing'); };
+    pre.src = up;
     lbName.textContent = '卷号 ' + pad4(x.id+1) + ' · ' + x.n + '.' + x.e;
     lbSize.textContent = x.c + ' / ' + fmtSize(x.s);
     lbTs.textContent = '归档 ' + fixedDate(x.id) + ' 编号 CZR-' + pad4(x.id+1);

@@ -4,7 +4,8 @@
 
 ## 在线访问
 - 网站：https://qxdw777.github.io/chaoziran-assets/
-- 支持搜索、分类筛选、大图预览，手机/电脑自适应
+- 检索（名称 / 分类 / 卷号）、收藏夹、卷号直达深链接（如 `?v=0001`）、随机翻阅、手机/电脑自适应
+- 档案室题材视觉与 Web Audio 合成拟音，全部音效可关闭，支持减弱动态无障碍模式
 
 ## 素材包下载
 素材原图按分类打包，见 [Releases](https://github.com/qxdw777/chaoziran-assets/releases/latest)：
