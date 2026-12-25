@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qxdw777.github.io/chaoziran-assets/sitemap.xml
